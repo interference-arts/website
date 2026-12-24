@@ -8,16 +8,16 @@ import { generateSignal } from '../src/lib/signal.ts';
 const W = 1200;
 const H = 630;
 const pad = 72;
-const { width, height, strands } = generateSignal({ width: 1000, height: 280, strands: 6 });
+const { width, height, strands } = generateSignal({ width: 1000, height: 280, strands: 4 });
 const sx = (W - pad * 2) / width;
 const sy = 250 / height;
 
-// Strand 3 is the orange one, drawn last, matching the hero graphic.
+// Same three lines as the hero graphic: strands 0 and 2, then strand 3 in orange.
 const ACCENT = 3;
 const line = (s, accent) =>
   `<path d="${s.d}" fill="none" stroke="${accent ? '#f58a2a' : '#f5f4ef'}" stroke-opacity="${accent ? 1 : s.opacity}" stroke-width="${(accent ? 2.6 : 2) / sx}" stroke-linejoin="round"/>`;
 const paths =
-  strands.filter((_, i) => i !== ACCENT).map((s) => line(s, false)).join('') + line(strands[ACCENT], true);
+  [strands[0], strands[2]].map((s) => line(s, false)).join('') + line(strands[ACCENT], true);
 
 const font = `font-family="Segoe UI, Helvetica Neue, Arial, sans-serif"`;
 const variants = [

@@ -6,10 +6,11 @@ interface Props {
   lang: Lang;
 }
 
-const { width, height, strands } = generateSignal({ width: 1000, height: 280, strands: 6 });
-// One strand is drawn in signal orange, last so it sits on top.
+const { width, height, strands } = generateSignal({ width: 1000, height: 280, strands: 4 });
+// Three lines are drawn: two white/grey strands (0 and 2) and strand 3 in
+// signal orange, last so it sits on top. Strand 1 is generated but left out.
 const ACCENT = 3;
-const ordered = [...strands.filter((_, i) => i !== ACCENT), strands[ACCENT]!];
+const ordered = [strands[0]!, strands[2]!, strands[ACCENT]!];
 ---
 
 <div class="signal">
