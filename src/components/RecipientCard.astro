@@ -10,8 +10,13 @@ interface Props {
 }
 
 const { recipient, inaugural = false } = Astro.props;
-const { year, name, practice, artworks } = recipient.data;
-const cover = artworks[0];
+const { year, name, alias, practice, artworks, portrait } = recipient.data;
+// Prefer the artist's portrait; otherwise the first artwork; otherwise the signal mark.
+const cover = portrait
+  ? { path: portrait.cardCrop ?? portrait.path, alt: portrait.alt, focus: portrait.focus }
+  : artworks[0]
+    ? { path: artworks[0].path, alt: artworks[0].alt, focus: '50% 50%' }
+    : undefined;
 const href = url(`/recipients/${recipientRouteId(recipient)}/`);
 ---
 
@@ -19,7 +24,14 @@ const href = url(`/recipients/${recipientRouteId(recipient)}/`);
   <div class="card__thumb">
     {
       cover ? (
-        <Image src={cover.path} alt={cover.alt} widths={[136, 272]} sizes="136px" loading="lazy" />
+        <Image
+          src={cover.path}
+          alt={cover.alt}
+          widths={[136, 272]}
+          sizes="136px"
+          loading="lazy"
+          style={`object-position: ${cover.focus}`}
+        />
       ) : (
         <SignalGlyph />
       )
@@ -30,6 +42,7 @@ const href = url(`/recipients/${recipientRouteId(recipient)}/`);
       {year} / {inaugural ? 'Inaugural recipient' : awardName(recipient)}
     </p>
     <h3 class="card__name">{name}</h3>
+    {alias && <p class="card__alias">{alias}</p>}
     <p>{practice}</p>
     <a class="card__link" href={href}>{name}: {year} award<span aria-hidden="true"> →</span></a>
   </div>

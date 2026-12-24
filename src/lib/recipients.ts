@@ -9,6 +9,19 @@ export const recipientRouteId = (recipient: Recipient) =>
 export const awardName = (recipient: Recipient) =>
   recipient.data.awardName ?? `Interference Arts Grant ${recipient.data.year}`;
 
+/** True when the Markdown body (the biography) has real content. */
+export const hasBiography = (recipient: Recipient) =>
+  (recipient.body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim().length > 0;
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "2026-12" → "December 2026"; "2026-12-15" → "December 15, 2026". */
+export function formatAwardDate(value: string): string {
+  const [y, m, d] = value.split('-').map(Number);
+  const month = MONTHS[(m ?? 1) - 1];
+  return d ? `${month} ${d}, ${y}` : `${month} ${y}`;
+}
+
 /** Splits a multi-paragraph text field on blank lines. */
 export const paragraphs = (text: string) =>
   text

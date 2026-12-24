@@ -14,8 +14,6 @@ export const site = {
   intro: 'Supporting artistic practices that challenge established narratives.',
   description:
     'Interference is an independent, privately funded arts grant supporting artistic practices that challenge established narratives.',
-  /** Shown in the hero eyebrow. */
-  established: 2027,
   /** Keywords line under the hero graphic. */
   keywords: ['Art', 'Perception', 'Disruption'],
   locale: 'en_CA',
@@ -34,18 +32,18 @@ export const founder = {
 
 /**
  * Public contact address.
- * OWNER DECISION: leave as null until an approved public address exists.
+ * Approved by the founder on 2026-12-24 (forwards to the founder).
  * While null, no mailto link is rendered anywhere on the site.
  */
 export const contact: { email: string | null } = {
-  email: null,
+  email: 'hello@interference-arts.org',
 };
 
 /**
- * Whether Lesley has consented to the site mentioning Brain Static as the
- * initiative's inspiration. Keep false until written consent is received.
+ * Whether the site mentions Brain Static as the initiative's inspiration.
+ * Confirmed by the founder on 2026-12-24.
  */
-export const inspirationConsent = false;
+export const inspirationConsent = true;
 
 /**
  * The current grant cycle. Update once a year (see README, "Annual update").
@@ -56,10 +54,12 @@ export const inspirationConsent = false;
  *   'paused'     no award this cycle (e.g. no available private funding)
  */
 export const grant = {
-  year: 2027,
-  amountCAD: 200,
+  /** Year Interference was established. */
+  established: 2026,
+  year: 2026,
+  amountCAD: 400,
   recipients: 1,
-  status: 'planned' as 'planned' | 'announced' | 'paused',
+  status: 'announced' as 'planned' | 'announced' | 'paused',
   acceptingApplications: false,
 };
 

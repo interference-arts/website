@@ -11,7 +11,8 @@
   --grey: #5e5e5e; /* 5.9:1 on --paper */
   --rule: #d9d7cf;
   --rule-strong: #c9c7be;
-  --accent: #b63a2b; /* 5.3:1 on --paper; decorative only on --ink */
+  --accent: #f58a2a; /* signal orange, as on the print pieces: 7.2:1 on --ink */
+  --accent-deep: #b4500c; /* orange for text on --paper: 4.7:1 */
   --on-ink: #f5f4ef;
   --on-ink-muted: #bdbcb6; /* 9.6:1 on --ink */
   --placeholder: #e2e1db;
@@ -137,11 +138,11 @@ a {
 }
 
 a:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--accent-deep);
 }
 
 .on-ink a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--accent);
 }
 
 :focus-visible {
@@ -259,8 +260,12 @@ a:hover {
   line-height: 1;
 }
 
-.wordmark__dot {
+.wordmark {
   color: var(--accent);
+}
+
+.label__num {
+  color: var(--accent-deep);
 }
 
 .site-nav ul {
@@ -294,10 +299,6 @@ a:hover {
   padding-block: var(--space-l) var(--space-l);
 }
 
-.hero__eyebrow {
-  margin-bottom: var(--space-m);
-}
-
 .hero__title {
   font-size: var(--step-3);
   max-width: 24ch;
@@ -327,6 +328,12 @@ a:hover {
   stroke-width: 1.6;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+}
+
+.signal path.signal__accent {
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  stroke-width: 2;
 }
 
 .signal__strands {
@@ -581,6 +588,11 @@ a:hover {
   vector-effect: non-scaling-stroke;
 }
 
+.card__thumb path.glyph__accent {
+  stroke: var(--accent-deep);
+  stroke-opacity: 1;
+}
+
 .card__meta {
   color: var(--grey);
   text-transform: uppercase;
@@ -619,6 +631,51 @@ a:hover {
 
 .page-head .label {
   margin-bottom: var(--space-m);
+}
+
+.page-head--portrait {
+  display: grid;
+  gap: var(--space-l);
+  align-items: end;
+}
+
+@media (min-width: 48rem) {
+  .page-head--portrait {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-xl);
+  }
+}
+
+.portrait img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--placeholder);
+}
+
+.portrait figcaption {
+  margin-top: var(--space-xs);
+}
+
+.page-head__alias {
+  margin-top: var(--space-xs);
+  font-size: var(--step-2);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.link-list {
+  list-style: none;
+  padding: 0;
+}
+
+.link-list li + li {
+  margin-top: var(--space-2xs);
+}
+
+.card__alias {
+  margin-top: calc(-1 * var(--space-2xs));
+  font-weight: 500;
 }
 
 .page-head__sub {

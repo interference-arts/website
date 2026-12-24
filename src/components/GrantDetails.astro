@@ -1,15 +1,17 @@
 ---
 import { grant, formatCAD } from '../data/site';
 
+const isInaugural = grant.year === grant.established;
 const statusCaption = {
-  planned: `Inaugural award · planned`,
-  announced: `Award year`,
-  paused: `No award this cycle`,
+  planned: isInaugural ? 'Inaugural award · planned' : 'Award year · planned',
+  announced: isInaugural ? 'Inaugural award · awarded' : 'Award year · awarded',
+  paused: 'No award this cycle',
 }[grant.status];
 
 const recipientsLabel = grant.recipients === 1 ? 'One recipient' : `${grant.recipients} recipients`;
 
 const terms: { term: string; detail: string }[] = [
+  { term: 'Established', detail: String(grant.established) },
   { term: 'Recipients', detail: `${recipientsLabel} in ${grant.year}.` },
   { term: 'Selection', detail: 'Direct selection by the founder.' },
   { term: 'Repayment', detail: 'Non-repayable.' },

@@ -46,17 +46,17 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # Origin and base path come from the Pages configuration, so the same
-          # build works for https://<owner>.github.io/<repo>/ and a custom domain.
-          SITE_URL: ${{ steps.pages.outputs.origin }}
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          # The site is served from the root of its custom domain.
+          # If the domain ever changes, update both values here (see README).
+          SITE_URL: https://interference-arts.org
+          BASE_PATH: /
           # Aborts the build if fictional fixtures are ever enabled.
           INTERFERENCE_DEPLOY: '1'
 
       - name: Validate build
         run: npm run validate
         env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          BASE_PATH: /
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

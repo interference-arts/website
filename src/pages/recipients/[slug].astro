@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { formatCAD } from '../../data/site';
 import {
@@ -8,45 +9,65 @@ import {
   recipientRouteId,
   awardName,
   paragraphs,
+  hasBiography,
+  formatAwardDate,
   type Recipient,
 } from '../../lib/recipients';
 import { url } from '../../lib/url';
 
 export const getStaticPaths = (async () => {
   const recipients = await getPublishedRecipients();
+  const firstYear = Math.min(...recipients.map((r) => r.data.year));
   return recipients.map((recipient) => ({
     params: { slug: recipientRouteId(recipient) },
-    props: { recipient },
+    props: { recipient, inaugural: recipient.data.year === firstYear },
   }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   recipient: Recipient;
+  inaugural: boolean;
 }
 
-const { recipient } = Astro.props;
+const { recipient, inaugural } = Astro.props;
 const data = recipient.data;
 const path = `/recipients/${recipientRouteId(recipient)}/`;
-const portfolioHost = new URL(data.portfolioUrl).hostname.replace(/^www\./, '');
-const dateLabel = data.awardDate?.toLocaleDateString('en-CA', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+const { Content } = await render(recipient);
+const showBio = hasBiography(recipient);
 ---
 
 <Base
   path={path}
   title={`${data.name}, ${data.year}`}
-  description={`${data.name}, recipient of the ${awardName(recipient)}. ${data.practice}.`}
+  description={`${data.name}${data.alias ? ` (${data.alias})` : ''}, recipient of the ${awardName(recipient)}. ${data.practice}.`}
   ogType="article"
 >
   <div class="sheet">
-    <div class="page-head">
-      <p class="label mono">{data.year} / {awardName(recipient)}</p>
-      <h1>{data.name}</h1>
-      <p class="page-head__sub">{data.practice}</p>
+    <div class={`page-head${data.portrait ? ' page-head--portrait' : ''}`}>
+      <div>
+        <p class="label mono">{data.year} / {inaugural ? 'Inaugural recipient' : awardName(recipient)}</p>
+        <h1>{data.name}</h1>
+        {data.alias && <p class="page-head__alias">{data.alias}</p>}
+        <p class="page-head__sub">{data.practice}</p>
+      </div>
+      {
+        data.portrait && (
+          <figure class="portrait">
+            <Image
+              src={data.portrait.path}
+              alt={data.portrait.alt}
+              width={1080}
+              widths={[360, 540, 720, 1080]}
+              sizes="(min-width: 48rem) 420px, 100vw"
+              loading="eager"
+            />
+            {data.portrait.credit && (
+              <figcaption class="mono muted">{data.portrait.credit}</figcaption>
+            )}
+          </figure>
+        )
+      }
     </div>
 
     <section class="section section--flush" aria-labelledby="facts-title">
@@ -61,23 +82,45 @@ const dateLabel = data.awardDate?.toLocaleDateString('en-CA', {
           <dd>{formatCAD(data.awardAmountCAD)} CAD</dd>
         </div>
         <div>
-          <dt class="mono">{dateLabel ? 'Awarded' : 'Award year'}</dt>
-          <dd>{dateLabel ? <time datetime={data.awardDate!.toISOString().slice(0, 10)}>{dateLabel}</time> : data.year}</dd>
+          <dt class="mono">{data.awardDate ? 'Awarded' : 'Award year'}</dt>
+          <dd>
+            {data.awardDate ? <time datetime={data.awardDate}>{formatAwardDate(data.awardDate)}</time> : data.year}
+          </dd>
         </div>
         <div>
           <dt class="mono">Portfolio</dt>
-          <dd><a href={data.portfolioUrl}>{data.name} portfolio ({portfolioHost})</a></dd>
+          <dd><a href={data.portfolioUrl}>{data.alias ?? data.name} ({host(data.portfolioUrl)})</a></dd>
         </div>
+        {
+          data.links.length > 0 && (
+            <div>
+              <dt class="mono">Elsewhere</dt>
+              <dd>
+                <ul class="link-list">
+                  {data.links.map((link) => (
+                    <li>
+                      <a href={link.url}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
       </dl>
     </section>
 
-    <section class="section" aria-labelledby="bio-title">
-      <p class="label section__label">Biography</p>
-      <h2 class="visually-hidden" id="bio-title">Biography</h2>
-      <div class="prose">
-        {paragraphs(data.bio).map((p) => <p>{p}</p>)}
-      </div>
-    </section>
+    {
+      showBio && (
+        <section class="section" aria-labelledby="bio-title">
+          <p class="label section__label">Biography</p>
+          <h2 class="visually-hidden" id="bio-title">Biography</h2>
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+      )
+    }
 
     {
       data.statement && (
@@ -94,7 +137,7 @@ const dateLabel = data.awardDate?.toLocaleDateString('en-CA', {
     <section class="section" aria-labelledby="rationale-title">
       <p class="label section__label">Selection</p>
       <h2 class="visually-hidden" id="rationale-title">Selection rationale</h2>
-      <div class="prose">
+      <div class="prose prose--lead">
         {paragraphs(data.rationale).map((p) => <p>{p}</p>)}
       </div>
       <p class="disclosure">
@@ -109,14 +152,14 @@ const dateLabel = data.awardDate?.toLocaleDateString('en-CA', {
           <p class="label section__label">Selected work</p>
           <h2 class="visually-hidden" id="work-title">Selected work</h2>
           <div class="artworks">
-            {data.artworks.map((art, i) => (
+            {data.artworks.map((art) => (
               <figure class="artwork">
                 <Image
                   src={art.path}
                   alt={art.alt}
                   widths={[480, 800, 1200, 1600]}
                   sizes="(min-width: 1120px) 1060px, 100vw"
-                  loading={i === 0 ? 'eager' : 'lazy'}
+                  loading="lazy"
                 />
                 <figcaption>
                   <span class="artwork__title">{art.title}</span>

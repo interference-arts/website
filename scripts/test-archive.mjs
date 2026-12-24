@@ -38,17 +38,40 @@ function validate(outDir, env) {
 
 const read = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf8');
 
-// 1. Production content (currently empty archive), root base path.
+// 1. Empty archive (no recipients at all), root base path.
 {
-  const b = build('empty', {});
+  const b = build('empty', { INTERFERENCE_FIXTURES: 'empty' });
   check('empty: build succeeds', b.status === 0, b.log.slice(-400));
   if (b.status === 0) {
     const home = read(b.outDir, 'index.html');
-    check('empty: placeholder message shown', home.includes('The inaugural recipient will be announced in 2027.'));
+    check('empty: placeholder message shown', /The inaugural recipient will be announced in \d{4}\./.test(home));
     check('empty: no recipient pages generated', !fs.existsSync(path.join(b.outDir, 'recipients')));
     check('empty: no canonical without SITE_URL', !home.includes('rel="canonical"'));
     const v = validate(b.outDir, {});
     check('empty: validation', v.ok, v.log);
+  }
+}
+
+// 1b. Real published content, as deployed.
+{
+  const b = build('production', { SITE_URL: 'https://interference-arts.org', BASE_PATH: '/', INTERFERENCE_DEPLOY: '1' });
+  check('production: build succeeds', b.status === 0, b.log.slice(-400));
+  if (b.status === 0) {
+    const home = read(b.outDir, 'index.html');
+    const pageFile = 'recipients/2026-brain-static/index.html';
+    check('production: recipient page generated', fs.existsSync(path.join(b.outDir, pageFile)));
+    check('production: home lists the published recipient', home.includes('href="/recipients/2026-brain-static/"'));
+    check('production: placeholder hidden', !home.includes('will be announced in'));
+    if (fs.existsSync(path.join(b.outDir, pageFile))) {
+      const page = read(b.outDir, pageFile);
+      check('production: award amount and date', page.includes('$400 CAD') && page.includes('December 2026'));
+      check('production: portrait optimised', /<img[^>]+\.webp[^>]+alt="[^"]+"/.test(page) || /<img[^>]+alt="[^"]+"[^>]+\.webp/.test(page));
+      check('production: approved links only', page.includes('https://brainstatic.art.blog/') && page.includes('https://www.facebook.com/BrainStaticArt/'));
+      check('production: no biography section while body is empty', !page.includes('id="bio-title"'));
+    }
+    check('production: canonical on custom domain', home.includes('<link rel="canonical" href="https://interference-arts.org/">'));
+    const v = validate(b.outDir, { BASE_PATH: '/' });
+    check('production: validation', v.ok, v.log);
   }
 }
 

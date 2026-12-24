@@ -33,20 +33,19 @@ npm run test:archive  # builds empty, populated, project-path and custom-domain 
 npm run preview       # serve dist/ at http://localhost:4321/
 ```
 
-To preview the site as it will appear on the GitHub project URL:
+The live site is served from the root of **https://interference-arts.org**, so a plain local
+build already matches production paths. To also include the production canonical URLs:
 
 ```sh
 # macOS / Linux / Git Bash
-BASE_PATH=/website/ npm run build && BASE_PATH=/website/ npm run preview
+SITE_URL=https://interference-arts.org npm run build && npm run preview
 ```
 
 ```powershell
 # Windows PowerShell
-$env:BASE_PATH = '/website/'; npm run build; npm run preview
-Remove-Item Env:BASE_PATH
+$env:SITE_URL = 'https://interference-arts.org'; npm run build; npm run preview
+Remove-Item Env:SITE_URL
 ```
-
-Then open http://localhost:4321/website/.
 
 ## Project structure
 
@@ -54,7 +53,7 @@ Then open http://localhost:4321/website/.
 src/
   data/site.ts              ← central settings: grant year, amount, status, copy, contact, founder
   content.config.ts         ← recipient schema and validation
-  content/recipients/       ← published, consented recipient entries ONLY (empty for now)
+  content/recipients/       ← published, consented recipient entries ONLY (one .md per award)
   lib/                      ← recipients helpers, base-aware URLs, signal generator
   components/               ← Header, Footer, SignalGraphic, GrantDetails, RecipientCard, SignalGlyph
   layouts/Base.astro        ← document shell, metadata, skip link, landmarks
@@ -72,12 +71,13 @@ Most copy and every setting that waits on an owner decision lives in **`src/data
 
 | Setting | What it controls |
 | --- | --- |
+| `grant.established` | Year Interference was established (2026) |
 | `grant.year`, `grant.amountCAD`, `grant.recipients` | The current cycle shown in “02 / The grant” |
 | `grant.status` | `planned`, `announced` or `paused` |
 | `mission` | The mission statement paragraphs |
 | `founder.publishName` | Whether the founder’s name appears |
 | `contact.email` | Public address. While `null`, no email link is shown anywhere |
-| `inspirationConsent` | Whether Brain Static is mentioned as the inspiration (keep `false` until consent) |
+| `inspirationConsent` | Whether Brain Static is mentioned as the inspiration (confirmed, on) |
 | `furtherReading` | Reading list (verify references before publishing) |
 
 Past awards keep their own `awardAmountCAD` in their recipient file, so changing the current
@@ -85,60 +85,87 @@ grant never alters the archive.
 
 ## Annual award update
 
-Do this once a recipient has **accepted** and given **written consent** to publication, and
-has approved every piece of text and artwork that will appear.
+Each award is **one Markdown file** in `src/content/recipients/`. No page or component needs
+editing. The first entry is `2026-brain-static.md` (Lesley Bartlett, inaugural recipient);
+copy it as a starting point.
+
+```
+src/content/recipients/
+    2026-brain-static.md
+    2027-artist-name.md
+    images/
+```
+
+Do this once a recipient has **accepted** and given **consent** to publication, and has
+approved every piece of text, photo and artwork that will appear.
 
 1. **Gather approved material**, outside this repository: name as it should be credited,
-   practice line, biography, optional statement, portfolio URL, artwork files with title,
-   credit and the artist's permission. Never commit drafts. The repository is public.
-2. **Add artwork images** (optional) to `src/content/recipients/images/`. Use JPEG or PNG at
-   least 1600px wide. Astro generates optimised WebP sizes with width and height at build time.
-3. **Create the entry** `src/content/recipients/<year>-<slug>.yaml`:
+   practice line, biography, optional statement, links, photo and artwork files with the
+   artist's permission. Never commit drafts. The repository is public.
+2. **Add images** (optional) to `src/content/recipients/images/`. Use JPEG or PNG at least
+   1200px wide. Astro generates optimised WebP sizes with width and height at build time.
+3. **Create the entry** `src/content/recipients/<year>-<slug>.md`. Front matter holds the
+   award details; the text below it is the approved **biography** (leave it empty to hide the
+   biography section):
 
-   ```yaml
+   ```markdown
+   ---
    publicationConsent: true          # required; the build refuses entries without it
    slug: artist-name                 # lowercase, hyphens; page becomes /recipients/<year>-<slug>/
    year: 2027
-   name: Artist Name                 # exactly as approved, with no invented surname
+   name: Artist Name                 # exactly as approved
+   alias: Studio Name                # optional
    practice: Painting and installation
-   bio: |
-     Approved biography. Leave a blank line between paragraphs.
-
-     Second paragraph.
    statement: |                      # optional, in the artist's approved words
      ...
    rationale: |
      The founder's reason for the selection.
    relationshipNote: ...             # optional; disclose any personal relationship
    portfolioUrl: https://example.com/  # must be https
-   awardAmountCAD: 200
-   awardDate: 2027-06-01             # optional; only once the award has actually been given
+   links:                            # optional further links
+     - label: Studio Name on Instagram
+       url: https://www.instagram.com/example/
+   awardAmountCAD: 400
+   awardDate: 2027-12                # optional; "YYYY-MM" or "YYYY-MM-DD", once actually given
+   portraitPermission: true          # required if a portrait is listed
+   portrait:                         # optional
+     path: ./images/artist-name.jpg
+     cardCrop: ./images/artist-name-card.jpg   # optional square crop for the archive card
+     alt: Describe what the photo shows for someone who cannot see it.
+     credit: Photo: Photographer Name   # optional
    artworkPermission: true           # required if any artworks are listed
-   artworks:
+   artworks:                         # optional
      - path: ./images/artist-work-1.jpg
-       alt: Describe what the image shows for someone who cannot see it.
+       alt: Describe what the image shows.
        title: Work Title
        year: 2026
        medium: Acrylic on canvas
        credit: © Artist Name. Reproduced with permission.
+   ---
+
+   Approved biography. Leave a blank line between paragraphs.
+
+   Second paragraph.
    ```
 
-4. **Update `src/data/site.ts`**: set `grant.status` to `'announced'`. For the following
-   cycle, change `grant.year` (and `grant.amountCAD` if it changes) and set the status back to
-   `'planned'`, or to `'paused'` if no funding is available.
+4. **Update `src/data/site.ts`**: set `grant.year`, `grant.amountCAD` and `grant.status`
+   (`'announced'` once the recipient is published; `'planned'` while the next award is
+   pending; `'paused'` if no funding is available). Past awards keep their own amounts.
 5. **Check locally**: `npm run check && npm run build && npm run validate && npm run preview`.
    The build fails with a clear message if a required field is missing, a URL is unsafe, a
-   slug or year is duplicated, or an artwork lacks permission.
+   slug or year is duplicated, or a photo or artwork lacks permission.
 6. **Commit and push to `main`** (after owner approval). The site redeploys automatically.
 
 The archive allows one award per year. If the grant ever funds several artists in one year,
-relax the year check in `src/lib/recipients.ts`.
+relax the year check in `src/lib/recipients.ts`. The earliest award is labelled
+"Inaugural recipient" automatically.
 
 ### Test fixtures
 
 `fixtures/recipients/` contains clearly fictional entries used only by `npm run test:archive`
-(or `INTERFERENCE_FIXTURES=1 npm run dev`). They are never read by a normal build, and the
-deploy workflow sets `INTERFERENCE_DEPLOY=1`, which makes any build with fixtures enabled fail.
+(or `INTERFERENCE_FIXTURES=1 npm run dev`; `INTERFERENCE_FIXTURES=empty` shows an empty
+archive). They are never read by a normal build, and the deploy workflow sets
+`INTERFERENCE_DEPLOY=1`, which makes any build with fixtures enabled fail.
 
 ## Deployment (GitHub Pages)
 
@@ -152,8 +179,8 @@ Nothing deploys until the owner completes these steps.
 `.github/workflows/deploy.yml` follows the official Pages pattern: checkout → setup Node →
 `npm ci` → configure-pages → check → build → validate → upload artifact → deploy-pages, with
 `contents: read`, `pages: write` and `id-token: write`, the `github-pages` environment and a
-concurrency group. `actions/configure-pages` supplies the site origin and base path, so the
-build works at `https://<owner>.github.io/website/` and at a custom domain with no code changes.
+concurrency group. The build is fixed to the custom domain: `SITE_URL=https://interference-arts.org`
+and `BASE_PATH=/` are set in the workflow. If the domain changes, update those two values.
 
 `.github/workflows/ci.yml` runs on pull requests: install, type check, build, validate and the
 archive tests, with no deployment.
@@ -163,19 +190,20 @@ archive tests, with no deployment.
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `SITE_URL` | Public origin. Enables canonical URLs, absolute Open Graph URLs and sitemap entries | unset (left out) |
-| `BASE_PATH` | Path prefix, e.g. `/website/` for a project page, `/` for a custom domain | `/` |
-| `INTERFERENCE_FIXTURES` | `1` loads fictional fixtures (testing only) | unset |
+| `BASE_PATH` | Path prefix: `/` for the custom domain; `/website/` only if served from the GitHub project URL | `/` |
+| `INTERFERENCE_FIXTURES` | `1` loads fictional fixtures, `empty` an empty archive (testing only) | unset |
 | `INTERFERENCE_DEPLOY` | `1` in deploy builds; refuses fixtures | unset |
 
 ## Custom domain, DNS and HTTPS
 
-Only after the domain is purchased and the owner approves. Full reference:
+Current domain: **interference-arts.org**. These steps apply when setting it up, or if it changes.
+Full reference:
 <https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site>
 
 1. **Verify the domain** on GitHub first (account or organisation **Settings → Pages → Add a
    domain**). This adds a TXT record and prevents takeover.
 2. **DNS at your registrar:**
-   - Apex domain (`example.ca`): `A` records to `185.199.108.153`, `185.199.109.153`,
+   - Apex domain (`interference-arts.org`): `A` records to `185.199.108.153`, `185.199.109.153`,
      `185.199.110.153`, `185.199.111.153`; optionally `AAAA` records to `2606:50c0:8000::153`,
      `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`.
    - `www` subdomain: `CNAME` to `<owner>.github.io` (for this repository,
@@ -185,17 +213,20 @@ Only after the domain is purchased and the owner approves. Full reference:
    deploys with a custom Actions workflow, **no `CNAME` file is needed**.
 4. Wait for the DNS check to pass, then tick **Enforce HTTPS**. Certificate provisioning can take
    up to an hour or so.
-5. **Re-run the deploy workflow.** `configure-pages` now reports the custom domain and a root base
-   path, so canonical URLs, Open Graph URLs, the sitemap and `robots.txt` update automatically.
+5. **Check `SITE_URL` and `BASE_PATH`** in `.github/workflows/deploy.yml` match the domain
+   (`https://interference-arts.org` and `/`), then re-run the deploy workflow. Canonical URLs,
+   Open Graph URLs, the sitemap and `robots.txt` follow those values.
 
-Note: crawlers only read `robots.txt` at a domain root, so it takes effect once a custom domain
-is in use.
+If the site loads without styles, the deployed build was made for a different base path (for
+example `/website/`). Re-run the deploy workflow after fixing the two values above.
 
 ## Accessibility and quality notes
 
 - WCAG 2.2 AA target: skip link, landmarks, one `<h1>` per page, visible focus outlines,
   meaningful link text, colour contrast of at least 4.5:1 for text (grey `#5E5E5E` on paper is
-  5.9:1; accent `#B63A2B` is 5.3:1 on paper and is used only decoratively on the dark panel).
+  5.9:1). Signal orange `#F58A2A`, from the print pieces, is 7.2:1 on the dark panel and is
+  used for the wordmark and one waveform strand. On the light paper, orange text uses the deeper
+  `#B4500C` (4.7:1), because `#F58A2A` is only 2.2:1 there.
 - The hero waveform is generated at build time (`src/lib/signal.ts`) as inline SVG. Its
   2.4-second reveal is CSS only and is switched off under `prefers-reduced-motion`.
 - After changing the generator, regenerate the social preview image with

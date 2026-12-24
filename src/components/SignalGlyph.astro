@@ -12,5 +12,7 @@ const { width, height, strands } = generateSignal({
 ---
 
 <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
-  {strands.map((strand) => <path d={strand.d} stroke-opacity={strand.opacity} />)}
+  {strands.map((strand, i) => (
+    <path d={strand.d} stroke-opacity={strand.opacity} class={i === 1 ? 'glyph__accent' : undefined} />
+  ))}
 </svg>

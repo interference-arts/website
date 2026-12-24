@@ -5,15 +5,16 @@ import SignalGlyph from '../components/SignalGlyph.astro';
 import GrantDetails from '../components/GrantDetails.astro';
 import RecipientCard from '../components/RecipientCard.astro';
 import { site, mission, founder, contact, grant, furtherReading, inspirationConsent } from '../data/site';
-import { getPublishedRecipients } from '../lib/recipients';
+import { getPublishedRecipients, recipientRouteId } from '../lib/recipients';
+import { url } from '../lib/url';
 
 const recipients = await getPublishedRecipients();
 const firstYear = recipients.length ? Math.min(...recipients.map((r) => r.data.year)) : undefined;
+const brainStatic = recipients.find((r) => r.data.slug === 'brain-static');
 ---
 
 <Base path="/">
   <section class="on-ink panel hero" aria-labelledby="hero-title">
-    <p class="label hero__eyebrow">{site.descriptor} — Est. {site.established}</p>
     <h1 class="hero__title" id="hero-title">{site.tagline}</h1>
     <p class="hero__intro">{site.intro}</p>
     <SignalGraphic />
@@ -25,7 +26,7 @@ const firstYear = recipients.length ? Math.min(...recipients.map((r) => r.data.y
 
   <div class="sheet">
     <section class="section" id="about" aria-labelledby="about-title">
-      <p class="label section__label">01 / The concept</p>
+      <p class="label section__label"><span class="label__num">01</span> / The concept</p>
       <h2 class="section__title" id="about-title">Art as an active intervention.</h2>
       <div class="prose prose--lead">
         {mission.map((paragraph) => <p>{paragraph}</p>)}
@@ -58,7 +59,15 @@ const firstYear = recipients.length ? Math.min(...recipients.map((r) => r.data.y
         </p>
         {
           inspirationConsent && (
-            <p>The initiative was inspired in part by the work of Brain Static.</p>
+            <p>
+              The initiative was inspired in part by the work of{' '}
+              {brainStatic ? (
+                <a href={url(`/recipients/${recipientRouteId(brainStatic)}/`)}>Brain Static</a>
+              ) : (
+                'Brain Static'
+              )}
+              .
+            </p>
           )
         }
         <p class="mono muted">
@@ -75,13 +84,13 @@ const firstYear = recipients.length ? Math.min(...recipients.map((r) => r.data.y
     </section>
 
     <section class="section" id="grant" aria-labelledby="grant-title">
-      <p class="label section__label">02 / The grant</p>
+      <p class="label section__label"><span class="label__num">02</span> / The grant</p>
       <h2 class="visually-hidden" id="grant-title">The grant</h2>
       <GrantDetails />
     </section>
 
     <section class="section" id="recipients" aria-labelledby="recipients-title">
-      <p class="label section__label">03 / Recipients</p>
+      <p class="label section__label"><span class="label__num">03</span> / Recipients</p>
       <h2 class="visually-hidden" id="recipients-title">Recipients</h2>
       {
         recipients.length > 0 ? (
@@ -108,7 +117,7 @@ const firstYear = recipients.length ? Math.min(...recipients.map((r) => r.data.y
     </section>
 
     <section class="section" id="contact" aria-labelledby="contact-title">
-      <p class="label section__label">04 / Founder &amp; contact</p>
+      <p class="label section__label"><span class="label__num">04</span> / Founder &amp; contact</p>
       <h2 class="section__title" id="contact-title">An independent initiative.</h2>
       <div class="founder prose">
         <p>

@@ -2,6 +2,9 @@
 import { generateSignal } from '../lib/signal';
 
 const { width, height, strands } = generateSignal({ width: 1000, height: 280, strands: 6 });
+// One strand is drawn in signal orange, last so it sits on top.
+const ACCENT = 3;
+const ordered = [...strands.filter((_, i) => i !== ACCENT), strands[ACCENT]!];
 ---
 
 <div class="signal">
@@ -17,7 +20,13 @@ const { width, height, strands } = generateSignal({ width: 1000, height: 280, st
       waveforms tangle at the centre before settling again.
     </title>
     <g class="signal__strands">
-      {strands.map((strand) => <path d={strand.d} stroke-opacity={strand.opacity} />)}
+      {ordered.map((strand, i) => (
+        <path
+          d={strand.d}
+          stroke-opacity={strand.opacity}
+          class={i === ordered.length - 1 ? 'signal__accent' : undefined}
+        />
+      ))}
     </g>
   </svg>
 </div>

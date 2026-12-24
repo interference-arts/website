@@ -3,23 +3,30 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
- * Recipients archive.
+ * Recipients archive: one Markdown file per award in src/content/recipients/.
+ * Front matter holds the award details; the Markdown body is the artist's
+ * approved biography (it may be left empty).
  *
- * Only confirmed, consented awards belong in src/content/recipients/.
- * Drafts and unconfirmed details must stay outside this repository.
+ * Only confirmed, consented awards belong there. Drafts must stay outside
+ * this repository.
  *
- * For testing, INTERFERENCE_FIXTURES=1 swaps in the clearly fictional
- * entries in fixtures/recipients/. The deploy workflow sets
- * INTERFERENCE_DEPLOY=1, and the two together abort the build so fixtures
- * can never reach production.
+ * Testing: INTERFERENCE_FIXTURES=1 loads the fictional entries in
+ * fixtures/recipients/, INTERFERENCE_FIXTURES=empty loads an empty archive.
+ * The deploy workflow sets INTERFERENCE_DEPLOY=1, and any fixture setting in
+ * a deploy build aborts it.
  */
-const useFixtures = process.env.INTERFERENCE_FIXTURES === '1';
+const fixtures = process.env.INTERFERENCE_FIXTURES?.trim();
 
-if (useFixtures && process.env.INTERFERENCE_DEPLOY === '1') {
-  throw new Error(
-    'Refusing to build: fictional recipient fixtures are enabled in a deploy build.',
-  );
+if (fixtures && process.env.INTERFERENCE_DEPLOY === '1') {
+  throw new Error('Refusing to build: recipient fixtures are enabled in a deploy build.');
 }
+
+const base =
+  fixtures === 'empty'
+    ? './fixtures/empty'
+    : fixtures
+      ? './fixtures/recipients'
+      : './src/content/recipients';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -39,10 +46,7 @@ const safeUrl = z
   );
 
 const recipients = defineCollection({
-  loader: glob({
-    pattern: '*.{yaml,yml}',
-    base: useFixtures ? './fixtures/recipients' : './src/content/recipients',
-  }),
+  loader: glob({ pattern: '*.md', base }),
   schema: ({ image }) =>
     z
       .object({
@@ -54,12 +58,12 @@ const recipients = defineCollection({
         slug: z
           .string()
           .regex(SLUG, 'Use lowercase letters, numbers and single hyphens only.'),
-        year: z.number().int().min(2027).max(2100),
+        year: z.number().int().min(2026).max(2100),
         awardName: z.string().trim().min(1).optional(),
         name: z.string().trim().min(1),
+        /** Optional studio or artist name, e.g. "Brain Static Art". */
+        alias: z.string().trim().min(1).optional(),
         practice: z.string().trim().min(1),
-        /** Approved biography. Separate paragraphs with a blank line. */
-        bio: z.string().trim().min(1),
         /** Optional artist statement, in the artist's approved words. */
         statement: z.string().trim().min(1).optional(),
         /** The founder's selection rationale. */
@@ -67,9 +71,37 @@ const recipients = defineCollection({
         /** Transparent note about any personal relationship with the founder. */
         relationshipNote: z.string().trim().min(1).optional(),
         portfolioUrl: safeUrl,
+        /** Further approved links, e.g. a Facebook page. */
+        links: z
+          .array(z.object({ label: z.string().trim().min(1), url: safeUrl }))
+          .default([]),
         awardAmountCAD: z.number().positive(),
-        /** Only set once the award has actually been given. */
-        awardDate: z.coerce.date().optional(),
+        /** Only once the award has been given: "2026-12" or "2026-12-15". */
+        awardDate: z
+          .preprocess(
+            // YAML reads a full date (2026-12-15) as a Date; keep it as text.
+            (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value),
+            z
+              .string()
+              .regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/, 'Use YYYY-MM or YYYY-MM-DD.'),
+          )
+          .optional(),
+        /** Must be true whenever a portrait is published. */
+        portraitPermission: z.boolean().default(false),
+        portrait: z
+          .object({
+            path: image(),
+            alt: z.string().trim().min(1),
+            credit: z.string().trim().min(1).optional(),
+            /** Optional square crop of the same photo for the archive card. */
+            cardCrop: image().optional(),
+            /** CSS object-position for square crops, e.g. "25% 20%". */
+            focus: z
+              .string()
+              .regex(/^\d{1,3}% \d{1,3}%$/, 'Use two percentages, e.g. "25% 20%".')
+              .default('50% 50%'),
+          })
+          .optional(),
         /** Must be true whenever artworks are listed. */
         artworkPermission: z.boolean().default(false),
         artworks: z
@@ -89,7 +121,11 @@ const recipients = defineCollection({
         message: 'artworkPermission must be true before any artwork is published.',
         path: ['artworkPermission'],
       })
-      .refine((entry) => !entry.awardDate || entry.awardDate.getUTCFullYear() === entry.year, {
+      .refine((entry) => !entry.portrait || entry.portraitPermission, {
+        message: 'portraitPermission must be true before a portrait is published.',
+        path: ['portraitPermission'],
+      })
+      .refine((entry) => !entry.awardDate || entry.awardDate.startsWith(String(entry.year)), {
         message: 'awardDate must fall within the award year.',
         path: ['awardDate'],
       }),

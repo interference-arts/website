@@ -12,17 +12,17 @@ const { width, height, strands } = generateSignal({ width: 1000, height: 280, st
 const sx = (W - pad * 2) / width;
 const sy = 250 / height;
 
-const paths = strands
-  .map(
-    (s) =>
-      `<path d="${s.d}" fill="none" stroke="#f5f4ef" stroke-opacity="${s.opacity}" stroke-width="${2 / sx}" stroke-linejoin="round"/>`,
-  )
-  .join('');
+// Strand 3 is the orange one, drawn last, matching the hero graphic.
+const ACCENT = 3;
+const line = (s, accent) =>
+  `<path d="${s.d}" fill="none" stroke="${accent ? '#f58a2a' : '#f5f4ef'}" stroke-opacity="${accent ? 1 : s.opacity}" stroke-width="${(accent ? 2.6 : 2) / sx}" stroke-linejoin="round"/>`;
+const paths =
+  strands.filter((_, i) => i !== ACCENT).map((s) => line(s, false)).join('') + line(strands[ACCENT], true);
 
 const font = `font-family="Segoe UI, Helvetica Neue, Arial, sans-serif"`;
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <rect width="${W}" height="${H}" fill="#181818"/>
-  <text x="${pad}" y="${pad + 34}" ${font} font-size="40" font-weight="700" fill="#f5f4ef" letter-spacing="1">INTERFERENCE<tspan fill="#b63a2b">.</tspan></text>
+  <text x="${pad}" y="${pad + 34}" ${font} font-size="40" font-weight="700" fill="#f58a2a" letter-spacing="1">INTERFERENCE.</text>
   <text x="${pad}" y="${pad + 84}" ${font} font-size="26" fill="#bdbcb6" letter-spacing="1">INDEPENDENT ARTS GRANT</text>
   <g transform="translate(${pad} 260) scale(${sx} ${sy})">${paths}</g>
   <text x="${pad}" y="${H - pad + 10}" ${font} font-size="34" font-weight="600" fill="#f5f4ef">Interference by design.</text>
