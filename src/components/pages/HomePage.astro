@@ -1,0 +1,103 @@
+---
+import Base from '../../layouts/Base.astro';
+import SignalGraphic from '../SignalGraphic.astro';
+import SignalGlyph from '../SignalGlyph.astro';
+import GrantDetails from '../GrantDetails.astro';
+import RecipientCard from '../RecipientCard.astro';
+import { copy, contact, grant, inspirationConsent } from '../../data/site';
+import { t, type Lang } from '../../i18n';
+import { getPublishedRecipients, recipientRouteId } from '../../lib/recipients';
+import { localeUrl } from '../../lib/url';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const c = copy(lang);
+const recipients = await getPublishedRecipients();
+const firstYear = recipients.length ? Math.min(...recipients.map((r) => r.data.year)) : undefined;
+const brainStatic = recipients.find((r) => r.data.slug === 'brain-static');
+---
+
+<Base lang={lang} path="/">
+  <section class="on-ink panel hero" aria-labelledby="hero-title">
+    <SignalGraphic lang={lang} />
+    <h1 class="hero__title" id="hero-title">{c.tagline}</h1>
+  </section>
+
+  <div class="sheet">
+    <section class="section concept" id="about" aria-labelledby="about-title">
+      <p class="label section__label"><span class="label__num">01</span> / {s.labels.concept}</p>
+      <h2 class="section__title" id="about-title">{c.concept.heading}</h2>
+      <div class="concept__text">
+        {c.concept.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        {c.mission.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </section>
+
+    <section class="section" id="grant" aria-labelledby="grant-title">
+      <p class="label section__label"><span class="label__num">02</span> / {s.labels.grant}</p>
+      <h2 class="visually-hidden" id="grant-title">{s.labels.grant}</h2>
+      <GrantDetails lang={lang} />
+    </section>
+
+    <section class="section" id="recipients" aria-labelledby="recipients-title">
+      <p class="label section__label"><span class="label__num">03</span> / {s.labels.recipients}</p>
+      <h2 class="visually-hidden" id="recipients-title">{s.labels.recipients}</h2>
+      {
+        recipients.length > 0 ? (
+          <ul class="archive">
+            {recipients.map((recipient) => (
+              <li>
+                <RecipientCard recipient={recipient} lang={lang} inaugural={recipient.data.year === firstYear} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="card">
+            <div class="card__thumb">
+              <SignalGlyph />
+            </div>
+            <div>
+              <p class="card__meta mono">{grant.year} / {s.emptyMeta}</p>
+              <h3 class="card__name">{s.emptyTitle}</h3>
+              <p>{s.emptyText(grant.year)}</p>
+            </div>
+          </div>
+        )
+      }
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <p class="label section__label"><span class="label__num">04</span> / {s.labels.contact}</p>
+      <h2 class="section__title" id="contact-title">{s.contactHeading}</h2>
+      <div class="founder prose">
+        <p>{s.founderSentence}</p>
+        {
+          inspirationConsent && (
+            <p>
+              {s.inspiration}{' '}
+              {brainStatic ? (
+                <a href={localeUrl(lang, `/recipients/${recipientRouteId(brainStatic)}/`)}>Brain Static Art</a>
+              ) : (
+                'Brain Static Art'
+              )}
+              .
+            </p>
+          )
+        }
+        {
+          contact.email ? (
+            <p class="contact-line">
+              {s.correspondence} <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            </p>
+          ) : (
+            <p class="contact-line muted">{s.contactPending}</p>
+          )
+        }
+      </div>
+    </section>
+  </div>
+</Base>

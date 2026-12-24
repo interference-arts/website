@@ -21,6 +21,16 @@ portrait:
   path: ./images/lesley-bartlett.jpg
   cardCrop: ./images/lesley-bartlett-card.jpg
   alt: Lesley Bartlett smiling and giving two thumbs up in a gallery, beside a drafting table covered in stickers, with painted portraits hung on a line behind her.
+# Spanish versions for /es/ (translated from the approved English above).
+es:
+  practice: Artista y activista por la salud mental
+  rationale: |
+    En reconocimiento a su práctica artística y a su labor de sensibilización, que
+    desafían las percepciones establecidas sobre la salud mental y abren espacio a
+    perspectivas alternativas.
+  portraitAlt: Lesley Bartlett sonríe y levanta los pulgares en una galería, junto a una mesa de dibujo cubierta de pegatinas, con retratos pintados colgados de un cordel detrás de ella.
+  links:
+    - Brain Static Art en Facebook
 ---
 
 <!--

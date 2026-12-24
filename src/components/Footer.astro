@@ -1,22 +1,23 @@
 ---
-import { url } from '../lib/url';
+import { t, type Lang } from '../i18n';
+import { localeUrl } from '../lib/url';
 
 interface Props {
-  currentPath: string;
+  lang: Lang;
+  /** Unprefixed path of the current page. */
+  path: string;
 }
 
-const { currentPath } = Astro.props;
+const { lang, path } = Astro.props;
+const s = t(lang);
 const year = new Date().getFullYear();
-const isPrivacy = currentPath === '/privacy/';
+const isPrivacy = path === '/privacy/';
 ---
 
 <footer class="site-footer mono">
-  <p>
-    Privately funded independent arts initiative. Not a registered charity. Interference does not
-    currently solicit public donations.
-  </p>
+  <p>{s.footerNote}</p>
   <ul>
     <li>© {year} Interference</li>
-    <li><a href={url('/privacy/')} aria-current={isPrivacy ? 'page' : undefined}>Privacy</a></li>
+    <li><a href={localeUrl(lang, '/privacy/')} aria-current={isPrivacy ? 'page' : undefined}>{s.privacy}</a></li>
   </ul>
 </footer>

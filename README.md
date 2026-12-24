@@ -83,6 +83,32 @@ Most copy and every setting that waits on an owner decision lives in **`src/data
 Past awards keep their own `awardAmountCAD` in their recipient file, so changing the current
 grant never alters the archive.
 
+## Spanish version
+
+The site is bilingual. English is served at the root and Spanish under `/es/`
+(`/es/`, `/es/privacy/`, `/es/recipients/…`). The EN / ES switch in the header
+always links to the same page in the other language.
+
+When you change wording, change both languages:
+
+| What | English | Spanish |
+| --- | --- | --- |
+| Tagline, concept, mission, descriptor | `site`, `concept`, `mission` in `src/data/site.ts` | `es` in the same file |
+| Navigation, labels, grant terms, recipient-page labels | `ui.en` in `src/i18n/index.ts` | `ui.es` in the same file |
+| Privacy notice | English branch of `src/components/pages/PrivacyPage.astro` | Spanish branch of the same file |
+| A recipient | the entry's front matter and Markdown body | the optional `es:` block in the same entry |
+
+A recipient's `es:` block can hold `practice`, `rationale`, `statement`,
+`relationshipNote`, `bio`, `portraitAlt`, `links` (labels, same order) and
+`artworkAlts` (same order). Anything left out falls back to English; English
+text on a Spanish page is marked `lang="en"` for screen readers. Only publish a
+Spanish biography or statement the artist has approved.
+
+`npm run test:archive` checks the Spanish pages, the switch links and the
+`hreflang` alternates. After changing the tagline, run
+`node scripts/make-og-image.mjs` to regenerate `public/og.png` and
+`public/og-es.png`.
+
 ## Annual award update
 
 Each award is **one Markdown file** in `src/content/recipients/`. No page or component needs

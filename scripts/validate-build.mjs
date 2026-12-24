@@ -100,7 +100,7 @@ for (const file of htmlFiles) {
   }
 }
 
-for (const required of ['index.html', 'privacy/index.html', '404.html', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'og.png']) {
+for (const required of ['index.html', 'privacy/index.html', 'es/index.html', 'es/privacy/index.html', '404.html', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'og.png', 'og-es.png']) {
   if (!fs.existsSync(path.join(dist, required))) errors.push(`missing ${required}`);
 }
 

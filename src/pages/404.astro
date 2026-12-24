@@ -1,15 +1,24 @@
 ---
+// GitHub Pages serves one 404 page for every address, so it is bilingual.
 import Base from '../layouts/Base.astro';
-import { url } from '../lib/url';
+import { t } from '../i18n';
+import { localeUrl } from '../lib/url';
+
+const en = t('en').notFound;
+const es = t('es').notFound;
 ---
 
-<Base path="/404/" title="Page not found" noindex>
+<Base lang="en" path="/404/" title={en.title} noindex translated={false}>
   <div class="sheet">
     <div class="page-head">
-      <p class="label mono">404 / No signal</p>
-      <h1>This page could not be found.</h1>
-      <p class="page-head__sub">The address may have changed, or the page was never published.</p>
-      <a class="back-link" href={url('/')}>Return to the home page</a>
+      <p class="label mono">{en.label}</p>
+      <h1>{en.heading}</h1>
+      <p class="page-head__sub">{en.sub}</p>
+      <a class="back-link" href={localeUrl('en', '/')}>{en.back}</a>
+    </div>
+    <div class="page-head" lang="es">
+      <p class="page-head__sub">{es.heading} {es.sub}</p>
+      <a class="back-link" href={localeUrl('es', '/')} hreflang="es">{es.back}</a>
     </div>
   </div>
 </Base>

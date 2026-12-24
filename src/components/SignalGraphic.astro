@@ -1,5 +1,10 @@
 ---
 import { generateSignal } from '../lib/signal';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
 
 const { width, height, strands } = generateSignal({ width: 1000, height: 280, strands: 6 });
 // One strand is drawn in signal orange, last so it sits on top.
@@ -15,10 +20,7 @@ const ordered = [...strands.filter((_, i) => i !== ACCENT), strands[ACCENT]!];
     aria-labelledby="signal-title"
     focusable="false"
   >
-    <title id="signal-title">
-      Abstract illustration: a steady signal meets a burst of interference, and the combined
-      waveforms tangle at the centre before settling again.
-    </title>
+    <title id="signal-title">{t(Astro.props.lang).signalTitle}</title>
     <g class="signal__strands">
       {ordered.map((strand, i) => (
         <path

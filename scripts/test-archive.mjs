@@ -70,6 +70,15 @@ const read = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf8');
       check('production: no biography section while body is empty', !page.includes('id="bio-title"'));
     }
     check('production: canonical on custom domain', home.includes('<link rel="canonical" href="https://interference-arts.org/">'));
+    const esFile = 'es/recipients/2026-brain-static/index.html';
+    const esHome = read(b.outDir, 'es/index.html');
+    check('spanish: home in Spanish with lang="es"', esHome.includes('<html lang="es"') && esHome.includes('El arte como disrupción intencionada.'));
+    check('spanish: switch links to the counterpart page',
+      esHome.includes('href="/" hreflang="en-CA"') && home.includes('href="/es/" hreflang="es"'));
+    check('spanish: hreflang alternates', home.includes('hreflang="es" href="https://interference-arts.org/es/"'));
+    check('spanish: recipient page localised', fs.existsSync(path.join(b.outDir, esFile)) &&
+      read(b.outDir, esFile).includes('diciembre de 2026') && read(b.outDir, esFile).includes('Artista y activista por la salud mental'));
+    check('spanish: sitemap lists Spanish pages', read(b.outDir, 'sitemap.xml').includes('https://interference-arts.org/es/recipients/2026-brain-static/'));
     const v = validate(b.outDir, { BASE_PATH: '/' });
     check('production: validation', v.ok, v.log);
   }

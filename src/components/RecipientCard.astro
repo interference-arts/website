@@ -1,23 +1,27 @@
 ---
 import { Image } from 'astro:assets';
 import SignalGlyph from './SignalGlyph.astro';
-import { awardName, recipientRouteId, type Recipient } from '../lib/recipients';
-import { url } from '../lib/url';
+import { awardName, localized, recipientRouteId, type Recipient } from '../lib/recipients';
+import { t, type Lang } from '../i18n';
+import { localeUrl } from '../lib/url';
 
 interface Props {
   recipient: Recipient;
+  lang: Lang;
   inaugural?: boolean;
 }
 
-const { recipient, inaugural = false } = Astro.props;
-const { year, name, alias, practice, artworks, portrait } = recipient.data;
+const { recipient, lang, inaugural = false } = Astro.props;
+const s = t(lang).recipient;
+const { year, name, alias, artworks, portrait } = recipient.data;
+const l = localized(recipient, lang);
 // Prefer the artist's portrait; otherwise the first artwork; otherwise the signal mark.
 const cover = portrait
-  ? { path: portrait.cardCrop ?? portrait.path, alt: portrait.alt, focus: portrait.focus }
+  ? { path: portrait.cardCrop ?? portrait.path, alt: l.portraitAlt ?? portrait.alt, focus: portrait.focus }
   : artworks[0]
-    ? { path: artworks[0].path, alt: artworks[0].alt, focus: '50% 50%' }
+    ? { path: artworks[0].path, alt: l.artworkAlt(0), focus: '50% 50%' }
     : undefined;
-const href = url(`/recipients/${recipientRouteId(recipient)}/`);
+const href = localeUrl(lang, `/recipients/${recipientRouteId(recipient)}/`);
 ---
 
 <article class="card">
@@ -39,11 +43,11 @@ const href = url(`/recipients/${recipientRouteId(recipient)}/`);
   </div>
   <div>
     <p class="card__meta mono">
-      {year} / {inaugural ? 'Inaugural recipient' : awardName(recipient)}
+      {year} / {inaugural ? s.inaugural : awardName(recipient, lang)}
     </p>
     <h3 class="card__name">{name}</h3>
     {alias && <p class="card__alias">{alias}</p>}
-    <p>{practice}</p>
-    <a class="card__link" href={href}>{name}: {year} award<span aria-hidden="true"> →</span></a>
+    <p>{l.practice}</p>
+    <a class="card__link" href={href}>{s.cardLink(name, year)}<span aria-hidden="true"> →</span></a>
   </div>
 </article>

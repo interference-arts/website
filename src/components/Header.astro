@@ -1,36 +1,64 @@
 ---
-import { site } from '../data/site';
-import { url } from '../lib/url';
+import { site, copy } from '../data/site';
+import { LANGS, htmlLang, langName, t, type Lang } from '../i18n';
+import { localeUrl } from '../lib/url';
 
 interface Props {
-  currentPath: string;
+  lang: Lang;
+  /** Unprefixed path of the current page. */
+  path: string;
+  /** Whether the page exists in every language. */
+  translated?: boolean;
 }
 
-const { currentPath } = Astro.props;
-const isHome = currentPath === '/';
+const { lang, path, translated = true } = Astro.props;
+const s = t(lang);
+const isHome = path === '/';
 
 const links = [
-  { href: url('/#about'), label: 'About' },
-  { href: url('/#grant'), label: 'Grant' },
-  { href: url('/#recipients'), label: 'Recipients' },
-  { href: url('/#contact'), label: 'Contact' },
+  { href: localeUrl(lang, '/#about'), label: s.nav.about },
+  { href: localeUrl(lang, '/#grant'), label: s.nav.grant },
+  { href: localeUrl(lang, '/#recipients'), label: s.nav.recipients },
+  { href: localeUrl(lang, '/#contact'), label: s.nav.contact },
 ];
 ---
 
 <header class="on-ink panel">
   <div class="site-header">
-    <a class="wordmark" href={url('/')} aria-current={isHome ? 'page' : undefined}>
-      {site.name}<span aria-hidden="true">.</span>
-      <span class="visually-hidden">, home</span>
-    </a>
-    <nav class="site-nav" aria-label="Main">
-      <ul>
-        {links.map((link) => (
-          <li>
-            <a href={link.href}>{link.label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <div class="brand">
+      <a class="wordmark" href={localeUrl(lang, '/')} aria-current={isHome ? 'page' : undefined}>
+        {site.name}<span aria-hidden="true">.</span>
+        <span class="visually-hidden">, {s.home}</span>
+      </a>
+      <p class="brand__descriptor">{copy(lang).descriptor}</p>
+    </div>
+    <div class="header-tools">
+      <nav class="site-nav" aria-label={s.navLabel}>
+        <ul>
+          {links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav class="lang-switch" aria-label={s.langLabel}>
+        <ul>
+          {LANGS.map((l) => (
+            <li>
+              <a
+                href={localeUrl(l, translated ? path : '/')}
+                hreflang={htmlLang[l]}
+                lang={htmlLang[l]}
+                aria-label={langName[l]}
+                aria-current={l === lang ? 'true' : undefined}
+              >
+                {l.toUpperCase()}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   </div>
 </header>

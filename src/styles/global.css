@@ -45,7 +45,7 @@
   --radius: 14px;
   --columns: 4;
   --column-gap: var(--space-m);
-  --measure: 66ch;
+  --measure: none; /* body text runs the full width of the page */
 
   color-scheme: light;
 }
@@ -264,8 +264,43 @@ a:hover {
   color: var(--accent);
 }
 
-.label__num {
-  color: var(--accent-deep);
+/* Navigation and language switch share the right-hand side of the header. */
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs) var(--space-l);
+}
+
+.lang-switch ul {
+  display: flex;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+}
+
+.lang-switch li + li::before {
+  content: '/' / '';
+  padding-inline: 0.45em;
+  color: var(--on-ink-muted);
+}
+
+.lang-switch a {
+  display: inline-block;
+  padding-block: var(--space-2xs);
+  color: var(--on-ink-muted);
+  text-decoration-color: transparent;
+}
+
+.lang-switch a:hover {
+  color: var(--on-ink);
+  text-decoration-color: var(--accent);
+}
+
+.lang-switch a[aria-current] {
+  color: var(--accent);
 }
 
 .site-nav ul {
@@ -293,27 +328,46 @@ a:hover {
   text-decoration-color: currentColor;
 }
 
+/* Descriptor directly under the wordmark, as on the print pieces. */
+.brand__descriptor {
+  margin-top: var(--space-xs);
+  font-size: calc(var(--step-1) * 0.75); /* clearly secondary to the wordmark */
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-ink-muted);
+  line-height: 1.3;
+}
+
 /* --- Hero -------------------------------------------------------------- */
 
 .hero {
-  padding-block: var(--space-l) var(--space-l);
+  /* Midway between the original spacing and the tightest version. */
+  padding-block: calc(var(--space-xl) - var(--space-xs)) var(--space-l);
 }
+
 
 .hero__title {
   font-size: var(--step-3);
   max-width: 24ch;
+  padding-bottom: var(--space-xl);
 }
 
-.hero__intro {
-  margin-top: var(--space-m);
+/* Concept: large statement type across the full width of the page. */
+.concept__text {
   font-size: var(--step-1);
-  color: var(--on-ink);
-  max-width: 60ch;
-  opacity: 0.92;
+  line-height: 1.55;
+}
+
+.concept__text > * + * {
+  margin-top: var(--space-s);
+}
+
+.label__num {
+  color: var(--accent-deep);
 }
 
 .signal {
-  margin-block: var(--space-xl) var(--space-l);
+  margin-block: 0 var(--space-m);
 }
 
 .signal svg {
@@ -353,19 +407,6 @@ a:hover {
   .signal__strands {
     animation: none;
   }
-}
-
-.hero__foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-xs) var(--space-l);
-  padding-bottom: var(--space-l);
-}
-
-.hero__caption {
-  color: var(--on-ink-muted);
 }
 
 /* Compact header band used on inner pages */
@@ -430,44 +471,6 @@ a:hover {
   color: var(--grey);
 }
 
-/* About: definitions */
-.definitions {
-  margin-top: var(--space-l);
-  row-gap: var(--space-l);
-}
-
-.definitions > div {
-  grid-column: span 4;
-  border-top: 1px solid var(--rule);
-  padding-top: var(--space-s);
-}
-
-@media (min-width: 48rem) {
-  .definitions > div {
-    grid-column: span 6;
-  }
-}
-
-.definitions dt {
-  margin-bottom: var(--space-xs);
-  color: var(--grey);
-  text-transform: uppercase;
-}
-
-.definitions dd {
-  max-width: 52ch;
-}
-
-.reading {
-  margin-top: var(--space-l);
-  max-width: var(--measure);
-}
-
-.reading .mono {
-  margin-top: var(--space-m);
-  line-height: 1.7;
-}
-
 /* Grant: headline figures */
 .figures {
   row-gap: var(--space-l);
@@ -497,11 +500,6 @@ a:hover {
   display: block;
   margin-top: var(--space-s);
   color: var(--grey);
-}
-
-.grant-summary {
-  font-size: var(--step-1);
-  margin-bottom: var(--space-l);
 }
 
 /* Key/value terms list */

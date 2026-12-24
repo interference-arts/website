@@ -1,0 +1,16 @@
+---
+import type { GetStaticPaths } from 'astro';
+import RecipientPage from '../../../components/pages/RecipientPage.astro';
+import { recipientStaticPaths, type Recipient } from '../../../lib/recipients';
+
+export const getStaticPaths = (() => recipientStaticPaths()) satisfies GetStaticPaths;
+
+interface Props {
+  recipient: Recipient;
+  inaugural: boolean;
+}
+
+const { recipient, inaugural } = Astro.props;
+---
+
+<RecipientPage recipient={recipient} inaugural={inaugural} lang="es" />

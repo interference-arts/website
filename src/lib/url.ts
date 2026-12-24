@@ -15,3 +15,8 @@ export function url(path = '/'): string {
 export function absoluteUrl(path: string, site: URL | undefined): string | undefined {
   return site ? new URL(url(path), site).href : undefined;
 }
+
+/** Base-aware URL for an unprefixed site path in the given language. */
+export function localeUrl(lang: 'en' | 'es', path = '/'): string {
+  return url(lang === 'es' ? `/es${path}` : path);
+}

@@ -10,12 +10,9 @@
 export const site = {
   name: 'Interference',
   descriptor: 'Independent Arts Grant',
-  tagline: 'Interference by design.',
-  intro: 'Supporting artistic practices that challenge established narratives.',
+  tagline: 'Art as intentional disruption.',
   description:
-    'Interference is an independent, privately funded arts grant supporting artistic practices that challenge established narratives.',
-  /** Keywords line under the hero graphic. */
-  keywords: ['Art', 'Perception', 'Disruption'],
+    'An independent arts grant supporting emerging artists in New Brunswick whose work challenges established perceptions.',
   locale: 'en_CA',
   lang: 'en-CA',
 } as const;
@@ -63,24 +60,48 @@ export const grant = {
   acceptingApplications: false,
 };
 
-/** Mission statement, split into paragraphs for layout. */
+/** The concept section ("Art as intervention."). */
+export const concept = {
+  heading: 'Art as intervention.',
+  paragraphs: [
+    'Art is not merely a reflection of society, but an active intervention within it. It can challenge established perceptions, interrupt dominant narratives and introduce alternative ways of understanding the world.',
+
+    'Drawing inspiration from signal and culture jamming, Interference recognizes intentional disruption as a constructive force in artistic practice.',
+  ],
+};
+
 export const mission = [
-  'Interference is an independent arts grant inspired by signal jamming and culture jamming. In telecommunications, jamming deliberately introduces interference to disrupt communication. In cultural practice, creative interventions can interrupt dominant messages and challenge established perceptions.',
-  'Interference supports emerging artists in New Brunswick whose work questions social conventions and introduces alternative perspectives on mental health, identity and human experience. It recognizes art as an active intervention in society.',
+  'Established in 2026, Interference is an independent, privately funded arts grant supporting emerging artists in New Brunswick, with a particular interest in artistic practices that engage with mental health, identity and the complexities of human experience.',
 ];
 
 /**
- * Suggested further reading.
- * OWNER DECISION: verify every reference before publication.
+ * Spanish copy (served under /es/). Mirrors `site`, `concept` and `mission`
+ * above: when you edit the English, update the Spanish here too.
  */
-export const furtherReading = [
-  {
-    authors: 'Marilyn DeLaure and Moritz Fink (eds.)',
-    title: 'Culture Jamming: Activism and the Art of Cultural Resistance',
-    year: 2017,
-    publisher: 'New York University Press',
+export const es = {
+  descriptor: 'Beca independiente para las artes',
+  tagline: 'El arte como disrupción intencionada.',
+  description:
+    'Una beca independiente para las artes que apoya a artistas emergentes de Nuevo Brunswick cuya obra desafía las percepciones establecidas.',
+  concept: {
+    heading: 'El arte como intervención.',
+    paragraphs: [
+      'El arte no es solo un reflejo de la sociedad, sino una intervención activa en ella. Puede desafiar percepciones establecidas, interrumpir narrativas dominantes e introducir otras formas de entender el mundo.',
+
+      'Inspirada en el bloqueo de señales y en el culture jamming, Interference reconoce la disrupción intencionada como una fuerza constructiva en la práctica artística.',
+    ],
   },
-];
+  mission: [
+    'Fundada en 2026, Interference es una beca independiente para las artes, de financiación privada, que apoya a artistas emergentes de Nuevo Brunswick, con especial interés en las prácticas artísticas que abordan la salud mental, la identidad y la complejidad de la experiencia humana.',
+  ],
+};
+
+/** Editorial copy for one language. */
+export function copy(lang: 'en' | 'es') {
+  return lang === 'es'
+    ? { descriptor: es.descriptor, tagline: es.tagline, description: es.description, concept: es.concept, mission: es.mission }
+    : { descriptor: site.descriptor, tagline: site.tagline, description: site.description, concept, mission };
+}
 
 export const formatCAD = (amount: number) =>
   new Intl.NumberFormat('en-CA', {

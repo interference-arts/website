@@ -1,0 +1,195 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatCAD } from '../../data/site';
+import { t, type Lang } from '../../i18n';
+import {
+  recipientRouteId,
+  awardName,
+  localized,
+  paragraphs,
+  hasBiography,
+  formatAwardDate,
+  type Recipient,
+} from '../../lib/recipients';
+import { localeUrl } from '../../lib/url';
+
+interface Props {
+  recipient: Recipient;
+  inaugural: boolean;
+  lang: Lang;
+}
+
+const { recipient, inaugural, lang } = Astro.props;
+const s = t(lang).recipient;
+const data = recipient.data;
+const l = localized(recipient, lang);
+const award = awardName(recipient, lang);
+const path = `/recipients/${recipientRouteId(recipient)}/`;
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+const { Content } = await render(recipient);
+// Spanish biography if provided; otherwise the English Markdown body (marked lang="en").
+const bioParagraphs = l.bio ? paragraphs(l.bio) : undefined;
+const showEnglishBio = !bioParagraphs && hasBiography(recipient);
+---
+
+<Base
+  lang={lang}
+  path={path}
+  title={`${data.name}, ${data.year}`}
+  description={s.description(`${data.name}${data.alias ? ` (${data.alias})` : ''}`, award, l.practice)}
+  ogType="article"
+>
+  <div class="sheet">
+    <div class={`page-head${data.portrait ? ' page-head--portrait' : ''}`}>
+      <div>
+        <p class="label mono">{data.year} / {inaugural ? s.inaugural : award}</p>
+        <h1>{data.name}</h1>
+        {data.alias && <p class="page-head__alias">{data.alias}</p>}
+        <p class="page-head__sub">{l.practice}</p>
+      </div>
+      {
+        data.portrait && (
+          <figure class="portrait">
+            <Image
+              src={data.portrait.path}
+              alt={l.portraitAlt ?? data.portrait.alt}
+              width={1080}
+              widths={[360, 540, 720, 1080]}
+              sizes="(min-width: 48rem) 420px, 100vw"
+              loading="eager"
+            />
+            {data.portrait.credit && <figcaption class="mono muted">{data.portrait.credit}</figcaption>}
+          </figure>
+        )
+      }
+    </div>
+
+    <section class="section section--flush" aria-labelledby="facts-title">
+      <h2 class="visually-hidden" id="facts-title">{s.details}</h2>
+      <dl class="terms">
+        <div>
+          <dt class="mono">{s.award}</dt>
+          <dd>{award}</dd>
+        </div>
+        <div>
+          <dt class="mono">{s.amount}</dt>
+          <dd>{formatCAD(data.awardAmountCAD)} CAD</dd>
+        </div>
+        <div>
+          <dt class="mono">{data.awardDate ? s.awarded : s.awardYear}</dt>
+          <dd>
+            {
+              data.awardDate ? (
+                <time datetime={data.awardDate}>{formatAwardDate(data.awardDate, lang)}</time>
+              ) : (
+                data.year
+              )
+            }
+          </dd>
+        </div>
+        <div>
+          <dt class="mono">{s.portfolio}</dt>
+          <dd>
+            <a href={data.portfolioUrl}>{data.alias ?? data.name} ({host(data.portfolioUrl)})</a>
+          </dd>
+        </div>
+        {
+          l.links.length > 0 && (
+            <div>
+              <dt class="mono">{s.elsewhere}</dt>
+              <dd>
+                <ul class="link-list">
+                  {l.links.map((link) => (
+                    <li>
+                      <a href={link.url}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </section>
+
+    {
+      (bioParagraphs || showEnglishBio) && (
+        <section class="section" aria-labelledby="bio-title">
+          <p class="label section__label">{s.biography}</p>
+          <h2 class="visually-hidden" id="bio-title">{s.biography}</h2>
+          {bioParagraphs ? (
+            <div class="prose">
+              {bioParagraphs.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          ) : (
+            <div class="prose" lang={lang === 'en' ? undefined : 'en'}>
+              <Content />
+            </div>
+          )}
+        </section>
+      )
+    }
+
+    {
+      l.statement && (
+        <section class="section" aria-labelledby="statement-title">
+          <p class="label section__label">{s.statement}</p>
+          <h2 class="visually-hidden" id="statement-title">{s.statement}</h2>
+          <div class="prose statement" lang={lang === 'es' && !data.es.statement ? 'en' : undefined}>
+            {paragraphs(l.statement).map((p) => <p>{p}</p>)}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section" aria-labelledby="rationale-title">
+      <p class="label section__label">{s.selection}</p>
+      <h2 class="visually-hidden" id="rationale-title">{s.selectionTitle}</h2>
+      <div class="prose prose--lead" lang={lang === 'es' && !data.es.rationale ? 'en' : undefined}>
+        {paragraphs(l.rationale).map((p) => <p>{p}</p>)}
+      </div>
+      <p class="disclosure">
+        {s.disclosure}
+        {l.relationshipNote && <> {l.relationshipNote}</>}
+      </p>
+    </section>
+
+    {
+      data.artworks.length > 0 && (
+        <section class="section" aria-labelledby="work-title">
+          <p class="label section__label">{s.selectedWork}</p>
+          <h2 class="visually-hidden" id="work-title">{s.selectedWork}</h2>
+          <div class="artworks">
+            {data.artworks.map((art, i) => (
+              <figure class="artwork">
+                <Image
+                  src={art.path}
+                  alt={l.artworkAlt(i)}
+                  widths={[480, 800, 1200, 1600]}
+                  sizes="(min-width: 1120px) 1060px, 100vw"
+                  loading="lazy"
+                />
+                <figcaption>
+                  <span class="artwork__title">{art.title}</span>
+                  {art.year && <>, {art.year}</>}
+                  {art.medium && <>. {art.medium}</>}
+                  <span class="artwork__credit mono">{art.credit}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <div class="section section--end">
+      <a class="back-link" href={localeUrl(lang, '/#recipients')}>
+        <span aria-hidden="true">← </span>{s.back}
+      </a>
+    </div>
+  </div>
+</Base>

@@ -102,6 +102,27 @@ const recipients = defineCollection({
               .default('50% 50%'),
           })
           .optional(),
+        /**
+         * Optional Spanish translations for the /es/ pages. Anything left out
+         * falls back to the English; an untranslated biography is shown in
+         * English and marked as such for screen readers.
+         */
+        es: z
+          .object({
+            practice: z.string().trim().min(1),
+            rationale: z.string().trim().min(1),
+            statement: z.string().trim().min(1),
+            relationshipNote: z.string().trim().min(1),
+            /** Approved biography in Spanish; blank lines separate paragraphs. */
+            bio: z.string().trim().min(1),
+            portraitAlt: z.string().trim().min(1),
+            /** Spanish labels for `links`, in the same order. */
+            links: z.array(z.string().trim().min(1)),
+            /** Spanish alt text for `artworks`, in the same order. */
+            artworkAlts: z.array(z.string().trim().min(1)),
+          })
+          .partial()
+          .default({}),
         /** Must be true whenever artworks are listed. */
         artworkPermission: z.boolean().default(false),
         artworks: z

@@ -9,7 +9,9 @@ import { url } from '../lib/url';
  */
 export const GET: APIRoute = async ({ site }) => {
   const recipients = await getPublishedRecipients();
-  const paths = ['/', '/privacy/', ...recipients.map((r) => `/recipients/${recipientRouteId(r)}/`)];
+  const base = ['/', '/privacy/', ...recipients.map((r) => `/recipients/${recipientRouteId(r)}/`)];
+  // Every page exists in English (root) and Spanish (/es/).
+  const paths = [...base, ...base.map((p) => `/es${p}`)];
 
   const entries = site
     ? paths.map((path) => `  <url><loc>${new URL(url(path), site).href}</loc></url>`).join('\n')
