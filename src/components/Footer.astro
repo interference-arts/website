@@ -1,0 +1,22 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const year = new Date().getFullYear();
+const isPrivacy = currentPath === '/privacy/';
+---
+
+<footer class="site-footer mono">
+  <p>
+    Privately funded independent arts initiative. Not a registered charity. Interference does not
+    currently solicit public donations.
+  </p>
+  <ul>
+    <li>© {year} Interference</li>
+    <li><a href={url('/privacy/')} aria-current={isPrivacy ? 'page' : undefined}>Privacy</a></li>
+  </ul>
+</footer>

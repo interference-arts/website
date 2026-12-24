@@ -1,0 +1,27 @@
+# Build output
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+
+# Unpublished recipient material must never be committed.
+# Keep drafts outside this repository; this is a second safety net.
+drafts/
+private/
+*.draft.yaml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+npm-debug.log*
+
+# Temporary test builds
+.test-builds/

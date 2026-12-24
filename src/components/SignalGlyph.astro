@@ -1,0 +1,16 @@
+---
+// Small, decorative signal mark used where no artwork is available.
+import { generateSignal } from '../lib/signal';
+
+const { width, height, strands } = generateSignal({
+  width: 120,
+  height: 72,
+  strands: 2,
+  step: 1,
+  seed: 7,
+});
+---
+
+<svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
+  {strands.map((strand) => <path d={strand.d} stroke-opacity={strand.opacity} />)}
+</svg>

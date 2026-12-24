@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { contact } from '../data/site';
+---
+
+<Base
+  path="/privacy/"
+  title="Privacy"
+  description="How the Interference website handles visitor information."
+>
+  <div class="sheet">
+    <div class="page-head">
+      <p class="label">Privacy</p>
+      <h1>Privacy notice.</h1>
+      <p class="page-head__sub">How this website handles visitor information, in plain language.</p>
+    </div>
+
+    <section class="section" aria-labelledby="site-title">
+      <h2 class="section__title" id="site-title">This website</h2>
+      <div class="prose">
+        <p>
+          This is a static website. It does not use analytics, cookies, advertising, tracking
+          pixels, embedded third-party content, forms or user accounts, and it loads no fonts or
+          scripts from other services.
+        </p>
+        <p>Interference does not collect health information or any other personal information through this website.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="hosting-title">
+      <h2 class="section__title" id="hosting-title">Hosting</h2>
+      <div class="prose">
+        <p>
+          The site is hosted on GitHub Pages. When you visit, GitHub may process technical
+          information such as your IP address to deliver and secure the service, as described in
+          the{' '}
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+            GitHub General Privacy Statement
+          </a>
+          . Interference does not receive or use this information.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="email-title">
+      <h2 class="section__title" id="email-title">Email</h2>
+      <div class="prose">
+        <p>
+          {
+            contact.email ? (
+              <>
+                If you write to <a href={`mailto:${contact.email}`}>{contact.email}</a>, your
+                message
+              </>
+            ) : (
+              <>If you correspond with Interference by email, your message</>
+            )
+          }{' '}
+          is read and handled by the founder only. It is used to reply to you and is not shared,
+          sold or added to a mailing list. Please do not send health information.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="links-title">
+      <h2 class="section__title" id="links-title">External links</h2>
+      <div class="prose">
+        <p>
+          Recipient pages may link to artists’ own websites. Those sites have their own privacy
+          practices, which Interference does not control.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>

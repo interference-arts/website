@@ -1,0 +1,23 @@
+---
+import { generateSignal } from '../lib/signal';
+
+const { width, height, strands } = generateSignal({ width: 1000, height: 280, strands: 6 });
+---
+
+<div class="signal">
+  <svg
+    viewBox={`0 0 ${width} ${height}`}
+    preserveAspectRatio="none"
+    role="img"
+    aria-labelledby="signal-title"
+    focusable="false"
+  >
+    <title id="signal-title">
+      Abstract illustration: a steady signal meets a burst of interference, and the combined
+      waveforms tangle at the centre before settling again.
+    </title>
+    <g class="signal__strands">
+      {strands.map((strand) => <path d={strand.d} stroke-opacity={strand.opacity} />)}
+    </g>
+  </svg>
+</div>

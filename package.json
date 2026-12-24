@@ -1,0 +1,26 @@
+{
+  "name": "interference-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static website for Interference, an independent arts grant.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "validate": "node scripts/validate-build.mjs",
+    "test:archive": "node scripts/test-archive.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}

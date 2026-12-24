@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import SignalGlyph from './SignalGlyph.astro';
+import { awardName, recipientRouteId, type Recipient } from '../lib/recipients';
+import { url } from '../lib/url';
+
+interface Props {
+  recipient: Recipient;
+  inaugural?: boolean;
+}
+
+const { recipient, inaugural = false } = Astro.props;
+const { year, name, practice, artworks } = recipient.data;
+const cover = artworks[0];
+const href = url(`/recipients/${recipientRouteId(recipient)}/`);
+---
+
+<article class="card">
+  <div class="card__thumb">
+    {
+      cover ? (
+        <Image src={cover.path} alt={cover.alt} widths={[136, 272]} sizes="136px" loading="lazy" />
+      ) : (
+        <SignalGlyph />
+      )
+    }
+  </div>
+  <div>
+    <p class="card__meta mono">
+      {year} / {inaugural ? 'Inaugural recipient' : awardName(recipient)}
+    </p>
+    <h3 class="card__name">{name}</h3>
+    <p>{practice}</p>
+    <a class="card__link" href={href}>{name}: {year} award<span aria-hidden="true"> →</span></a>
+  </div>
+</article>

@@ -1,0 +1,55 @@
+---
+import { grant, formatCAD } from '../data/site';
+
+const statusCaption = {
+  planned: `Inaugural award · planned`,
+  announced: `Award year`,
+  paused: `No award this cycle`,
+}[grant.status];
+
+const recipientsLabel = grant.recipients === 1 ? 'One recipient' : `${grant.recipients} recipients`;
+
+const terms: { term: string; detail: string }[] = [
+  { term: 'Recipients', detail: `${recipientsLabel} in ${grant.year}.` },
+  { term: 'Selection', detail: 'Direct selection by the founder.' },
+  { term: 'Repayment', detail: 'Non-repayable.' },
+  { term: 'Deliverables', detail: 'No commissioned work is required.' },
+  { term: 'Reporting', detail: 'No reporting requirement.' },
+  { term: 'Intellectual property', detail: 'The artist retains all rights to their work.' },
+  { term: 'Use of funds', detail: 'Supports independent artistic practice.' },
+  {
+    term: 'Applications',
+    detail: grant.acceptingApplications
+      ? 'See the announcement for details.'
+      : 'Interference does not currently accept applications.',
+  },
+  { term: 'Future awards', detail: 'Subject to available private funding.' },
+];
+---
+
+<div class="grid figures">
+  <p class="figure">
+    <span class="figure__value">{formatCAD(grant.amountCAD)}</span>
+    <span class="figure__caption">Award amount · CAD</span>
+  </p>
+  <p class="figure">
+    <span class="figure__value">{grant.year}</span>
+    <span class="figure__caption">{statusCaption}</span>
+  </p>
+</div>
+
+<p class="grant-summary">Privately funded. Direct selection. Independent artistic practice.</p>
+
+<dl class="terms">
+  {terms.map(({ term, detail }) => (
+    <div>
+      <dt class="mono">{term}</dt>
+      <dd>{detail}</dd>
+    </div>
+  ))}
+</dl>
+
+<p class="selection-note prose">
+  Recipients are selected directly by the founder based on alignment with the initiative’s mission.
+  Interference does not currently accept applications.
+</p>
